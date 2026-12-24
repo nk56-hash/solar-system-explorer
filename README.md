@@ -28,5 +28,5 @@ Run `npm run build && npm test` before publishing. Serve the repository root ove
 - `src/locale.js`: UI copy, labels, detail text and help. Match bodies by their canonical keys, not translated labels. The Hindi font license is under `media/hi/`.
 - `src/studio.js`: playback, pauses, speech interruption, fallback timing and saved settings. A chapter waits for the camera to arrive. Caption-only timing comes from the language manifest or reading time.
 - `media/{en,hi}/lengths.json`: an object mapping each story ID to a duration in seconds. Each recording is `<id>.mp3` alongside the manifest. The Hindi manifest is empty until native recordings are ready. Publish a complete set before enabling it. Never substitute speech from another language.
-- `showcase/`: timed subtitle masters for the 44-second, 1080p showcase editions. The English cut uses a separate creator voice, not the guide. The Hindi cut is currently text-led. The videos are delivered separately to avoid adding large movie files to the site.
+- `showcase/`: timed subtitle masters for the 1080p showcase editions (about 30 seconds for English; 44 seconds for Hindi). The English cut uses a separate creator voice, not the guide, and a faster, pitch-preserved narration edit. The Hindi cut is currently text-led. The videos are delivered separately to avoid adding large movie files to the site.
 
