@@ -179,7 +179,7 @@ function item(into,b){var e=document.createElement('button');e.textContent=b.n;e
 ['Pluto','Ceres',"Halley's Comet"].forEach(function(n){item($('small'),byName[n])});
 ['Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'].forEach(function(q){var g=document.createElement('div');g.className='fam';g.innerHTML='<span>'+q+'</span><div></div>';$('moons').appendChild(g);M.filter(function(m){return m[0]===q}).forEach(function(m){item(g.lastChild,byName[m[1]])})});
 var MENUS=[['bPlanets','mPlanets'],['bView','mView']];
-function menu(id){MENUS.forEach(function(m){var on=m[1]===id;$(m[1]).classList.toggle('on',on);$(m[0]).setAttribute('aria-expanded',on)});if(id)$('card').classList.remove('open')}
+function menu(id){MENUS.forEach(function(m){var on=m[1]===id;$(m[1]).classList.toggle('on',on);$(m[0]).setAttribute('aria-expanded',on)});if(id){$('card').classList.remove('open');var t=$('more');if(t)t.textContent='Details'}}
 MENUS.forEach(function(m){$(m[0]).onclick=function(){guide(false);menu($(m[1]).classList.contains('on')?null:m[1])}});
 addEventListener('keydown',function(e){if(e.key==='Escape')menu()});
 var moveMode=false;
