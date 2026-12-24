@@ -1,17 +1,19 @@
 // One player owns the selected story. Media events are scoped to a selection.
 import {lang,tr,language,remember,readPref,tracks,params,nameOf,starName,period,facts,description,ui,headings,speeds,HindiHelp} from './locale.js'
+import {RELEASE} from './release.js'
 const $=id=>document.getElementById(id)
 const ids=Object.keys(tracks.tour)
-const url=(file)=>new URL('./media/'+file,document.baseURI).href
+const url=(file)=>new URL('./media/'+file+'?v='+RELEASE,document.baseURI).href
 const on=(id,v)=>$(id).setAttribute('aria-pressed',String(!!v))
 const hidden=(id,v)=>$(id).hidden=!!v
 const bind=(id,f)=>$(id).onclick=f
-const prefs={voice:true,cc:true,fx:true,music:true}
-for(const k in prefs)prefs[k]=readPref(k,String(prefs[k]))==='true'
+const prefs={voice:true,cc:true,fx:false,music:false}
+for(const k in prefs)prefs[k]=readPref(k==='music'||k==='fx'?'quiet.'+k:k,String(prefs[k]))==='true'
 let unlocked=false, current=null, step=-1, visited=new Set(), ready=false, manual=false, exercise=false, detour=false, hooks
 const blocked=()=>manual||exercise||document.hidden||!!document.querySelector('.menu.on,#guide.on')
 let narrationRate=Number(readPref('rate','1'))===1.15?1.15:1
 const limits={}, sounds={}, bed=new Audio()
+const lengthReady={en:false,hi:false}
 bed.loop=true
 bed.preload='none'
 function level(){bed.volume=current?.speaking ? .14 : .32}
@@ -24,7 +26,7 @@ function music(){
 function effect(id){
   if(!prefs.fx||!unlocked||document.hidden)return
   const a=sounds[id] ||= new Audio(url(id+'.mp3'))
-  a.volume=id==='touch' ? .33 : .20
+  a.volume=id==='touch' ? .13 : .10
   a.currentTime=0
   a.play().catch(()=>{})
 }
@@ -53,13 +55,21 @@ function captions(){
   document.body.classList.toggle('captioned',!!show)
 }
 function switchPref(k){
-  prefs[k]=!prefs[k];remember(k,String(prefs[k]))
+  prefs[k]=!prefs[k];remember(k==='music'||k==='fx'?'quiet.'+k:k,String(prefs[k]))
   if(ready){unlock();music()}
   if(k==='fx'&&!prefs.fx)for(const a of Object.values(sounds))a.pause()
   if(k==='voice'&&current)listen(current.line)
   prefsPaint();captions()
 }
+function transport(){
+ const c=current,active=!!c&&!c.done&&!manual&&!exercise
+ const b=$('narration')
+ b.textContent=active?tr('Pause audio','आवाज़ रोकें'):tr('Play audio','आवाज़ चलाएँ')
+ b.setAttribute('aria-label',active?tr('Pause narration','वर्णन रोकें'):tr('Play narration','वर्णन चलाएँ'))
+ b.setAttribute('aria-pressed',String(active))
+}
 function controls(){
+  transport()
   $('tour').setAttribute('aria-pressed',String(step>=0))
   $('tour').textContent=step>=0?tr('Exit tour','सैर छोड़ें'):tr(...ui.tour)
   document.body.classList.toggle('inTour',step>=0)
@@ -79,7 +89,7 @@ function controls(){
 function cancel(){
 
   if(current?.a){let a=current.a;a.onended=a.onerror=a.onplaying=null;a.pause();a.removeAttribute('src');a.load()}
-  current=null;captions();level()
+  current=null;captions();level();transport()
 }
 function listen(line,delay=0){
   cancel()
@@ -90,7 +100,7 @@ function listen(line,delay=0){
 }
 function finishSpeech(c){
   if(c!==current||c.done)return
-  c.done=true;c.speaking=false;c.spent=0;level()
+  c.done=true;c.speaking=false;c.spent=0;level();transport()
 }
 function textMode(c){
   if(c!==current||c.done)return
@@ -124,7 +134,7 @@ function tick(dt,travelling){
   const c=current
   if(!c||c.paused||document.hidden||document.querySelector('.menu.on,#guide.on'))return
   if(!c.started){
-    if(travelling)return
+    if(travelling||!lengthReady[lang])return
     c.wait-=dt
     if(c.wait<=0)speak(c)
     return
@@ -145,7 +155,19 @@ function visit(n){
   if(visited.has(tag)){ $('again').disabled=false;return }
   listen(tracks.intro[n],.14)
 }
-function fromStart(){return step>=0?tracks.tour[ids[step]]:tracks.intro[hooks?.target()]}
+function fromStart(){return step>=0?tracks.tour[ids[step]]:tracks.intro[hooks?.target()||'Sun']}
+function toggleNarration(){
+ unlock()
+ if(!prefs.voice){prefs.voice=true;remember('voice','true');prefsPaint();replay();return}
+ if(current&&!current.done){
+  if(manual||exercise){if(step>=0&&exercise)resumeTour();else pause(false)}
+  else pause(true)
+ }else{
+  if(!prefs.voice){prefs.voice=true;remember('voice','true');prefsPaint()}
+  replay()
+ }
+ transport()
+}
 function replay(){unlock();if(detour){detour=false;hooks.go(ids[step])}manual=false;exercise=false;listen(fromStart());effect('touch')}
 function stop(){
   if(step>=0){step=-1;manual=false;exercise=false;detour=false;hooks.restore();cancel();controls();hooks.fit()}
@@ -191,12 +213,12 @@ export function mount(app){
   for(const group of ['set','first']){
     bind(group+'Hi',()=>change('hi'));bind(group+'En',()=>change('en'))
   }
-  for(const l of ['en','hi'])fetch(url(l+'/lengths.json')).then(r=>r.ok?r.json():{}).then(d=>{limits[l]=d;if(lang===l)prefsPaint()}).catch(()=>{})
+  for(const l of ['en','hi'])fetch(url(l+'/lengths.json')).then(r=>r.ok?r.json():{}).then(d=>{limits[l]=d;lengthReady[l]=true;if(lang===l)prefsPaint()}).catch(()=>{lengthReady[l]=true})
   bind('start',()=>enter(true));bind('freely',()=>enter(false))
   bind('tour',()=>step<0?begin():stop());bind('exit',stop);bind('repeat',replay)
   bind('back',()=>advance(-1));bind('next',()=>advance(1));bind('hold',()=>manual||exercise?resumeTour():pause(true))
   $('chapterSelect').onchange=e=>jump(Number(e.target.value));$('rate').onchange=e=>{narrationRate=Number(e.target.value);remember('rate',String(narrationRate));if(current?.a)current.a.playbackRate=narrationRate}
-  bind('again',()=>{hooks.close();replay()})
+  bind('again',()=>{hooks.close();replay()});bind('narration',toggleNarration)
   bind('offer',()=>{const n=ids[step];if(n==='Neptune'){if(detour){resumeTour();return}exercise=true;detour=true;syncPause();hooks.go('Triton');captions();controls();return}if(n==='Mars'){exercise=true;syncPause()}hooks.demo(n);effect('glint')})
   document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#journey,#welcome')&&e.target.id!=='tour')effect('touch')})
 
@@ -204,7 +226,7 @@ export function mount(app){
   document.querySelectorAll('.menu,#guide').forEach(m=>menuObserver.observe(m,{attributes:true,attributeFilter:['class']}))
   document.addEventListener('visibilitychange',()=>{syncPause();if(document.hidden)Object.values(sounds).forEach(a=>a.pause());music()})
   hooks.translate();prefsPaint();paintChapters();controls();captions()
-  if(params.has('lang')||readPref('started','')||params.has('film'))ready=true
+  if(!params.has('welcome')&&(!params.has('qa')||params.has('lang')||readPref('started','')||params.has('film')))ready=true
   else{$('welcome').hidden=false;document.body.classList.add('landing');$('start').focus({preventScroll:true})}
   $('welcome').addEventListener('click',e=>{if(e.target.closest('#freely,#start'))remember('started','yes')})
   const act=e=>{if(!ready||!e.isTrusted)return;unlock();document.removeEventListener('pointerdown',act,true);document.removeEventListener('keydown',act,true)}

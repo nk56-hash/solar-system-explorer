@@ -340,3 +340,29 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
  #dock button{font-size:11px;padding-inline:4px}
  #dock #howto{min-width:29px;padding-inline:4px}
 }
+
+/* At launch, show the complete system and offer direct access to all eight planets. */
+#overviewNav{pointer-events:auto;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;width:max-content;max-width:calc(100% - 10px);box-sizing:border-box;margin:0 auto 9px;padding:5px;background:#101527dc;border:1px solid #53617d;border-radius:12px;box-shadow:0 8px 26px #04061075}
+#overviewNav button{padding:6px 10px;min-height:35px;font-size:12px;background:transparent;border-color:transparent;white-space:nowrap}
+#overviewNav button:hover{background:#26314b;border-color:#53617d}
+#overviewNav button::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--planet-color,#c9d3ef);margin-right:6px}
+body.inTour #overviewNav,body:has(.menu.on) #overviewNav{display:none!important}
+#dock #narration{background:#263829;border-color:#627f51;color:#def5c7}
+#dock #narration[aria-pressed=true]{background:#34482e;border-color:#b9ec83;color:#e1fac7}
+#qualityControl{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted)}
+#quality{min-width:110px}
+#labels .primary{color:#f4f5ff;text-shadow:0 1px 5px #020510,0 0 8px #020510;cursor:pointer}
+@media(max-width:700px),(max-height:520px){
+ #overviewNav{max-width:calc(100% - 3px);gap:2px;padding:3px;margin-bottom:6px}
+ #overviewNav button{padding:5px 7px;font-size:11px;min-height:34px}
+ #overviewNav button::before{width:6px;height:6px;margin-right:4px}
+ #dock #narration{font-size:11px}
+}
+@media(max-height:490px){#overviewNav{flex-wrap:nowrap;max-width:96%;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}}
+#labels .labelLeader{display:none;position:fixed;top:0;left:0;height:1px;background:#b8c8ed80;transform-origin:0 50%;pointer-events:none}
+@media(max-width:700px) and (min-height:491px){
+ body:has(#overviewNav:not([hidden])) #card{display:none}
+ #dock button{padding-inline:6px;font-size:11.5px}
+ #overviewNav button{min-height:34px}
+}
+@media(max-width:350px){#dock button{padding-inline:3px;font-size:11px}}

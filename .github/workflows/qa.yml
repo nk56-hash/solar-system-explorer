@@ -19,7 +19,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: git diff --exit-code -- index.html assets img licenses
+      - run: git diff --exit-code -- index.html assets img licenses release.json src/release.js src/public/release.json
       - run: npm install --no-save playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Browser regression

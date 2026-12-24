@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node scripts/check-media.mjs",
-    "build": "vite build && rm -rf assets img licenses && cp -r site/. .",
+    "build": "node scripts/release.mjs && vite build && rm -rf assets img licenses && cp -r site/. .",
     "dev": "vite"
   },
   "keywords": [],
