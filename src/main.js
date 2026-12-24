@@ -333,6 +333,7 @@ function localise(){
   const open=$('card').classList.contains('open')
   document.title=tr('Solar System Explorer','सौरमंडल की सैर')
   document.querySelector('h1').textContent=$('chooseTitle').textContent=document.title
+  $('welcomeSummary').textContent=tr('36 celestial destinations. Explore at your own pace or follow an 11-stop narrated journey.','36 खगोलीय गंतव्य। अपनी गति से घूमें या 11 पड़ावों वाली सैर में आवाज़ के साथ जानें।')
   const author=$('by').lastChild
   if(!author.en)author.en=author.textContent
   author.textContent=tr(author.en,'निशांत के. की प्रस्तुति')

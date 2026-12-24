@@ -13,7 +13,7 @@ const p=s=>'<p>'+s+'</p>'
 function draw(){
  const scene=$('textScene'),b=data.get(target)
  $('destinationStatus').textContent=b?nameOf(b.n):tr('Whole system','पूरा सौरमंडल')
- if(!b){scene.innerHTML='<div class="textIntro"><h2>'+tr('Explore without 3D','त्रिआयामी दृश्य के बिना सैर')+'</h2>'+p(tr('The 3D view is not available in this browser. The full learning guide still works: choose a destination, read facts, compare gravity and take the guided tour.','इस ब्राउज़र में त्रिआयामी दृश्य उपलब्ध नहीं है। आप फिर भी पिंड चुन सकते हैं, तथ्य पढ़ सकते हैं, गुरुत्व की तुलना कर सकते हैं और सैर कर सकते हैं।'))+'<button id="textRetry">'+tr('Try 3D again','त्रिआयामी दृश्य फिर खोलें')+'</button><div id="textCatalog"></div></div>'; $('textRetry').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('mode');location.href=u.href};const cats=$('textCatalog');for(const n of data.keys()){const e=document.createElement('button');e.textContent=nameOf(n);e.onclick=()=>{player.stop();go(n)};cats.append(e)};return}
+ if(!b){scene.innerHTML='<div class="textIntro"><h2>'+tr('Explore without 3D','त्रिआयामी दृश्य के बिना सैर')+'</h2>'+p(tr('The 3D view is not available in this browser. The full learning guide still works: choose a destination, read facts, compare gravity and take the guided tour.','इस ब्राउज़र में त्रिआयामी दृश्य उपलब्ध नहीं है। आप फिर भी पिंड चुन सकते हैं, तथ्य पढ़ सकते हैं, गुरुत्व की तुलना कर सकते हैं और सैर कर सकते हैं।'))+'<button id="textRetry">'+tr('Try 3D again','त्रिआयामी दृश्य फिर खोलें')+'</button><div id="textCatalog"></div></div>'; $('textRetry').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('mode');location.href=u.href};const cats=$('textCatalog');const groups=[['Sun',...P.filter(p=>!p.dwarf&&!p.comet).map(p=>p.n)],P.filter(p=>p.dwarf||p.comet).map(p=>p.n),M.map(m=>m[1])];groups.forEach((names,i)=>{const section=document.createElement('section');section.className='textCatalogGroup';const title=document.createElement('h3');title.textContent=tr(...headings[i]);const items=document.createElement('div');for(const n of names){const e=document.createElement('button');e.textContent=nameOf(n);e.onclick=()=>{player.stop();go(n)};items.append(e)}section.append(title,items);cats.append(section)});return}
  const n=b.n,hi=facts[n];let h='<h2>'+nameOf(n)+'</h2>'+p(tr(WOW[n],description[n])||tracks.intro[n][lang])
  const imgPath='img/'+n.replace(/[^A-Za-z0-9]+/g,'-')+'.webp'
  if(n!=='Sun'&&!b.illustrated)h+='<img class="textTexture" alt="" src="'+imgPath+'">'
@@ -31,6 +31,7 @@ function go(n){menu();target=n;player.visit(n);draw();for(const b of document.qu
 function home(){player.stop();target=null;player.visit(null);document.querySelectorAll('[data-body]').forEach(b=>b.setAttribute('aria-pressed','false'));draw();menu()}
 function translate(){
  document.title=tr('Solar System Explorer','सौरमंडल की सैर');document.querySelector('h1').textContent=$('chooseTitle').textContent=document.title
+  $('welcomeSummary').textContent=tr('36 celestial destinations. Explore at your own pace or follow an 11-stop narrated journey.','36 खगोलीय गंतव्य। अपनी गति से घूमें या 11 पड़ावों वाली सैर में आवाज़ के साथ जानें।')
  $('by').lastChild.textContent=tr('by Nishant K.','निशांत के. की प्रस्तुति')
  $('date').textContent=tr('Text guide','पाठ्य मार्गदर्शिका');$('modelNote').textContent=tr(...modelNote)
  for(const [id,pair] of Object.entries(ui)){const e=$(id);if(e){e.setAttribute('aria-label',tr(...pair));if(!['guide','mPlanets','mAudio','mView','in','out','speed','howto','repeat','back'].includes(id))e.textContent=tr(...pair)}}
@@ -42,7 +43,7 @@ for(const n of data.keys())button(n,n==='Sun'||P.some(p=>p.n===n&&!p.dwarf&&!p.c
 wireSearch();$('all').onclick=home
 for(const [b,m] of [['bPlanets','mPlanets'],['bAudio','mAudio']])$(b).onclick=()=>menu($(m).classList.contains('on')?null:m)
 $('howto').onclick=()=>{menu();$('guide').innerHTML='<h2>'+tr('How to use','कैसे चलाएँ')+'</h2>'+p(tr('Choose any destination or take the tour. The Sound menu contains language, speech, captions and music settings.','कोई पिंड चुनें या सैर शुरू करें। ध्वनि विकल्प में भाषा, आवाज़, उपशीर्षक और संगीत हैं।'))+'<button id="gx">'+tr('Close','बंद करें')+'</button>';$('gx').onclick=closeDialog;showDialog()}
-function fit(){$('textScene').style.bottom=$('bottom').offsetHeight+10+'px'}
+function fit(){const scene=$('textScene');scene.style.bottom=$('bottom').offsetHeight+12+'px';const top=$('top').getBoundingClientRect();scene.style.top=Math.max(12,Math.ceil(top.bottom)+16)+'px'}
 mount({translate,fit,close:()=>{menu();closeDialog()},prepare(){},restore(){},target:()=>target,go,home,demoAvailable:n=>['Mars','Neptune'].includes(n),demo(n){if(n==='Mars')$('kg')?.focus()},challenge(){}})
-new ResizeObserver(fit).observe($('bottom'));fit()
+const fitObserver=new ResizeObserver(fit);fitObserver.observe($('bottom'));fitObserver.observe($('top'));fit()
 window.__solar={ready:()=>true,audio:()=>player.state,state:()=>({t:target||'Sun',mode:'text'}),focus:go,whole:home}
