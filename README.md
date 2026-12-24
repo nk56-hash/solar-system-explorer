@@ -16,6 +16,7 @@ An interactive solar system built with three.js, designed by Nishant Kumawat.
 Choose English or हिन्दी on first launch. Reopen the sound menu to change language or settings. The app remembers these choices locally; no account or external speech service is required. Direct links can use `?lang=en` or `?lang=hi` to skip the chooser. Audio starts on interaction.
 
 - **Guided tour:** Earth, Moon, Sun, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto. Allow about 2½ minutes without pauses. Use the chapter controls to pause, repeat, go back, skip or exit. Selecting a different destination exits the tour. Try comparing your weight on Mars or tilting Saturn's rings. The final challenge is to find Earth again.
+- **Motion:** camera flights take roughly 1.3–1.7 seconds, with a livelier orbit during guided narration. Reduced-motion preferences shorten flights and disable the automatic guided camera orbit. Real-time and faster simulation settings remain available.
 - **Free exploration:** select a destination. A short introduction follows the camera flight the first time you visit it in that language. Use Replay in the sound menu on later visits.
 - **Sound:** separately toggle narration, captions, background music and effects. Captions remain visible when speech is off or unavailable. Hindi uses timed text without an English fallback. The English guide, score and effects are prerecorded, AI-generated audio. No speech keys are needed in the browser.
 

@@ -143,6 +143,8 @@ function rebuild(d){
 
 /* camera */
 var reflowing=false;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const flightSeconds=(seconds)=>reduceMotion.matches?.25:seconds;
 var target=sun,fly=null,pan=new V(),lastAt=new V(),yaw=.5,pitch=.55,dist=110,want=110;
 function overview(){return (trueScale?U*75:80)*Math.max(1,.9/cam.aspect)}
 function minDist(){var r=radius(target);return pan.length()>r*1.5?(trueScale?.002:.35):r*(target.craft?4:2.5)*Math.max(1,.75/cam.aspect)}
@@ -160,13 +162,13 @@ function focus(b){
   var y1=angle(b);y1=yaw+Math.atan2(Math.sin(y1-yaw),Math.cos(y1-yaw));
   target=b;pan.set(0,0,0);
   want=(b===sun?radius(sun)*6:radius(b)*(b.ring?6.4:b.craft?9:b.comet?14:5))*Math.max(1,.8/cam.aspect);
-  fly={t:0,from:lastAt.clone(),d0:dist,y0:yaw,y1:y1,p0:pitch,p1:b===sun?pitch:.22,dur:2.8};
+  fly={t:0,from:lastAt.clone(),d0:dist,y0:yaw,y1:y1,p0:pitch,p1:b===sun?pitch:.22,dur:flightSeconds(1.45)};
   select(b)}
 function select(b){$('all').setAttribute('aria-pressed','false');bodies.forEach(function(x){if(x.btn)x.btn.setAttribute('aria-pressed',x===b)});if(b!==sun)family(b);card(b)}
 function wholeCard(){$('all').setAttribute('aria-pressed','true');bodies.forEach(function(x){if(x.btn)x.btn.setAttribute('aria-pressed','false')});$('card').className='';$('card').innerHTML='<h2>'+tr('Whole system','पूरा सौरमंडल')+'</h2><p>'+tr('Choose a planet to visit it.','किसी ग्रह पर जाने के लिए उसे चुनें।')+'</p><div class="x"><p id="note"></p></div><button id="more">Details</button>';note();moreBtn()}
 /* switch the followed body without moving the view */
 function adopt(b){pan.add(target.pos).sub(b.pos);target=b;if(b===sun)wholeCard();else select(b)}
-function whole(){player.visit(null);reflowing=true;focus(sun);reflowing=false;want=overview();fly.p1=.6;wholeCard()}
+function whole(){player.visit(null);reflowing=true;focus(sun);reflowing=false;want=overview();fly.p1=.6;fly.dur=flightSeconds(1.65);wholeCard()}
 
 
 
@@ -299,7 +301,9 @@ function pace(ms){if(!born)born=last;if(last-born<4000||ms>250||document.hidden|
   if(slow>60&&DPR>.9){DPR=Math.max(.9,DPR-.25);renderer.setPixelRatio(DPR);resize();slow=0;avg=16}}
 function frame(now){
   pace(now-last);belts[beltAt%2](Math.floor(beltAt/2)*125%2500,125);beltAt++;
-  var dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;speed=mode==='auto'?(target===sun?.6:.02):+mode;var step=playing?dt*speed:0;d+=step;
+  // Animation time should track real elapsed time even on a slower GPU.
+  // Cap exceptionally long gaps (e.g. background tabs), not ordinary slow frames.
+  var dt=Math.max(0,Math.min((now-last)/1000,.25));last=now;speed=mode==='auto'?(target===sun?.85:.045):+mode;var step=playing?dt*speed:0;d+=step;
   spinD=speed<.5?d:spinD+Math.min(step,dt*.03);
   sunMat.uniforms.t.value=now/1000;
   bodies.forEach(function(b){
@@ -329,7 +333,7 @@ function frame(now){
   P.forEach(function(p){p.line.visible=showOrb});
   bodies.forEach(function(b){if(b.par){var near=target===b.par||target.par===b.par||target===b;b.line.visible=showOrb&&near;b.mesh.visible=!trueScale||near;label(b.lab,proj.copy(b.pos).add(world.position).clone(),showNames&&near&&dist<moonDist(b)*30&&target!==b)}
     else label(b.lab,b.pos.clone().add(world.position),showNames&&target!==b&&!close)});
-  if(player.active&&!player.paused&&!fly&&player.name!=='Saturn')yaw+=dt*.05;player.tick(dt,!!fly);
+  if(player.active&&!player.paused&&!fly&&!reduceMotion.matches&&player.name!=='Saturn')yaw+=dt*.20;player.tick(dt,!!fly);
   var p0=cam.position.clone();cam.position.set(0,0,0);cam.updateMatrixWorld();var nr=cam.near;cam.near=1;cam.updateProjectionMatrix();
   renderer.clear();renderer.render(sky,cam);
   starLabs.forEach(function(s){label(s.l,s.v,cons.visible)});
@@ -396,7 +400,7 @@ mount({
    if(trueScale)$('true').click();if(!showOrb)$('orbits').click();if(!playing)$('play').click();$('speed').value=mode='auto'},
  restore(){if(savedScale!==trueScale)$('true').click();if(savedOrbits!==showOrb)$('orbits').click();if(savedPlaying!==playing)$('play').click();$('speed').value=mode=savedSpeed},
  target(){return $('all').getAttribute('aria-pressed')==='true'?null:target.n},
- go(n){menu();focus(byName[n]);fly.dur=2.15},
+ go(n){menu();focus(byName[n]);fly.dur=flightSeconds(1.25)},
  home:whole, demo,challenge(){say(tr('Can you find Earth? Choose its name or tap the planet.','अब पृथ्वी ढूँढ़ो। उसका नाम या ग्रह चुनो।'),6200)}
 })
 new ResizeObserver(fit).observe($('bottom'))
