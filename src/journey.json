@@ -197,6 +197,24 @@
       "label": "कैरन",
       "en": "Compare Charon with Pluto. Its diameter is about half that of the dwarf planet it accompanies.",
       "hi": "कैरन और प्लूटो की तुलना करो। इस चाँद का व्यास प्लूटो के व्यास का लगभग आधा है।"
+    },
+    "Haumea": {
+      "id": "free34",
+      "label": "हाउमेया",
+      "en": "Haumea is an elongated dwarf planet. Its rapid four-hour rotation gives it a stretched shape.",
+      "hi": "हाउमेया एक लंबा बौना ग्रह है। यह लगभग चार घंटे में घूम जाता है, इसलिए इसका आकार खिंचा हुआ है।"
+    },
+    "Makemake": {
+      "id": "free35",
+      "label": "माकेमाके",
+      "en": "Makemake is an icy world in the Kuiper Belt, far beyond Neptune. Its year lasts about three hundred and five Earth years.",
+      "hi": "माकेमाके वरुण से परे काइपर पट्टी का बर्फ़ीला पिंड है। इसका एक साल पृथ्वी के लगभग तीन सौ पाँच साल का होता है।"
+    },
+    "Eris": {
+      "id": "free36",
+      "label": "एरिस",
+      "en": "Eris is roughly the size of Pluto. Its discovery helped change our definition of a planet.",
+      "hi": "एरिस लगभग प्लूटो जितना बड़ा है। इसकी खोज ने ग्रह की परिभाषा बदलने में मदद की।"
     }
   },
   "tour": {

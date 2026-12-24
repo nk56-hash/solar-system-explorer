@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Solar System Explorer</title>
 <meta name="claude:search" content="An interactive 3D model of the solar system built with three.js. Planets, moons, dwarf planets, a comet orbit the Sun over a real star sky. Fly to any body, zoom, change the speed of time and switch to true scale.">
@@ -10,8 +11,8 @@
 </head>
 <body>
 <div id="labels"></div>
-<div id="top"><h1>Solar System Explorer</h1><div id="by"><i></i>by Nishant K.</div><div id="date">Loading...</div></div>
-<div id="card"></div>
+<div id="top"><h1>Solar System Explorer</h1><div id="by"><i></i>by Nishant K.</div><div id="date">Loading...</div><div id="modelNote"></div></div>
+<div id="card" aria-label="Destination details"></div><div id="destinationStatus" class="sr-only" role="status" aria-live="polite"></div><section id="graphicsLost" hidden role="alert"><p id="graphicsLostText"></p><button id="graphicsReload">Reload</button><button id="graphicsText">Text guide</button></section><main id="textScene" hidden></main>
 <div id="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">&minus;</button><button id="mode" aria-pressed="false" title="Drag slides the view instead of turning it">Move</button></div>
 <div id="hint" role="status"></div>
 <div id="guide" role="dialog" aria-label="How to use"></div>
@@ -25,17 +26,17 @@
 <div id="bottom">
 <div id="transcript" aria-live="polite" aria-atomic="true" hidden></div>
 <section id="journey" hidden>
- <div class="chapter"><span id="stopName"></span><progress id="position" max="11"></progress><button id="offer" hidden></button></div>
+ <div class="chapter"><span id="stopName"></span><select id="chapterSelect" aria-label="Jump to chapter"></select><progress id="position" max="11"></progress><button id="offer" hidden></button></div>
  <div class="trip"><button id="back">‹</button><button id="hold"></button><button id="repeat">↺</button><button id="next">›</button><button id="exit"></button></div>
 </section>
 <div id="mAudio" class="menu" role="group" aria-label="Sound">
   <div class="langPick"><button id="setEn" lang="en">English</button><button id="setHi" lang="hi">हिन्दी</button></div>
   <div class="prefs" id="sounds"><button id="music" aria-pressed="false">Music</button></div>
-  <button id="again"></button>
+  <label id="rateControl"><span id="rateLabel"></span><select id="rate" aria-labelledby="rateLabel"><option value="1">1×</option><option value="1.15">1.15×</option></select></label><button id="again"></button>
 </div>
 <div id="keys"></div>
 <div id="mPlanets" class="menu" role="group" aria-label="Planets">
-<div class="set"><button id="all" aria-pressed="true">Whole system</button></div>
+<input id="bodySearch" type="search" placeholder="Find a destination" aria-label="Find a destination" autocomplete="off"><div class="set"><button id="all" aria-pressed="true">Whole system</button></div>
 <h3>Sun and planets</h3><div class="set" id="main"></div>
 <h3>Small worlds</h3><div class="set" id="small"></div>
 <h3>Moons</h3><div id="moons"></div>
@@ -43,7 +44,7 @@
 <div id="mView" class="menu" role="group" aria-label="View">
 <h3>Show</h3><div class="set"><button id="orbits" aria-pressed="true">Orbits</button><button id="names" aria-pressed="true">Names</button><button id="cons" aria-pressed="false">Constellations</button><button id="true" aria-pressed="false">True scale</button></div>
 <h3>Time</h3><div class="set"><select id="speed" aria-label="Speed of time"><option value="auto" selected>Calm speed</option><option value="0.0000115741">Real time</option><option value="10">Faster</option><option value="60">Very fast</option></select><button id="now">Today</button></div>
-<h3>More</h3><div class="set"><button id="clean" title="Hide buttons for screen recording (H)">Clean view</button></div>
+<h3>More</h3><div class="set"><button id="resetView">Reset view</button><button id="sourcesBtn">Model &amp; sources</button><button id="clean" title="Hide buttons for screen recording (H)">Clean view</button></div>
 </div>
 <div id="dock">
 <button id="bPlanets" aria-expanded="false">Planets &#9652;</button>
@@ -54,6 +55,6 @@
 <button id="howto" aria-pressed="false" aria-label="How to use">?</button>
 </div>
 </div>
-<script type="module" src="./main.js"></script>
+<script type="module" src="./bootstrap.js"></script>
 </body>
 </html>

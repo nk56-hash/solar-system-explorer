@@ -93,3 +93,37 @@ body.landing #welcome{display:block}
 
 
 .prefs button:disabled{opacity:.79;cursor:default}
+
+/* QA: viewport-safe menus, keyboard dialog and non-WebGL guide. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#modelNote{font-size:10px;color:#aeb8d7;max-width:295px;line-height:1.35;margin-top:3px}
+#bodySearch{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid #7890c65c;background:#0b1024;color:#f4f0e8;font:inherit;min-height:40px;margin:0 0 10px}
+#rateControl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+#chapterSelect{min-width:0;max-width:140px;font-size:12px;padding:4px 8px}
+#chapter .chapter{flex-wrap:wrap}
+#stopName{flex:none}
+#position{min-width:18px}
+#card a,#guide a,#textScene a{color:#b9ecff;text-decoration:underline}
+#card input{min-height:27px}
+#card #more{min-height:29px}
+#guide{z-index:20;outline:0;box-shadow:0 0 0 100vmax #080b1cbf,0 20px 70px #070a16;max-height:85dvh}
+#guide h2:focus{outline:0}
+body:has(.menu.on) #transcript,body:has(.menu.on) #journey{display:none!important;visibility:visible}
+#bottom .menu.on{max-height:min(420px,calc(100dvh - 110px - env(safe-area-inset-bottom)));bottom:calc(100% - 4px)}
+#graphicsLost{position:fixed;inset:0;z-index:30;background:#10132ef5;padding:15vh 10vw;text-align:center;font-size:18px}
+#graphicsLost button{margin:6px}
+#textScene{position:fixed;inset:110px 12px 90px;overflow:auto;overscroll-behavior:contain;user-select:text;padding:8px;box-sizing:border-box}
+.textMode #labels,.textMode #keys,.textMode #zoom,.textMode #bView,.textMode #play,.textMode #card{display:none!important}
+.textMode #top{pointer-events:auto}
+.textMode.landing #textScene{display:none}
+.textIntro,.textInfo{max-width:720px;margin:0 auto;padding:18px 20px;background:#151c36;border:1px solid #778dd34d;border-radius:16px;line-height:1.65}
+.textIntro h2,.textInfo h2{margin-top:0;font-size:clamp(23px,4vw,34px)}
+#textCatalog{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+#textCatalog button,.textInfo button{min-height:40px}
+.textTexture{float:right;width:min(38%,220px);border-radius:10px;margin-left:14px}
+.textInfo input{font:inherit;color:white;background:#0b1024;border:1px solid #7890c65c;padding:8px;max-width:90px;border-radius:8px}
+@media(max-width:700px),(max-height:520px){#modelNote{font-size:9px;max-width:min(48vw,245px)}#chapterSelect{max-width:88px;font-size:11px}#textScene{top:100px}.chapter{flex-wrap:wrap}.trip button,#offer{min-height:34px}}
+@media(max-height:350px){#bottom .menu.on{max-height:calc(100dvh - 64px - env(safe-area-inset-bottom));bottom:calc(100% - 2px)}#modelNote{display:none}#textScene{top:65px}}
+@media(pointer:coarse){#dock button,.menu button,#more,#rate,#chapterSelect{min-height:40px}}
+@media(max-width:400px){#stopName{font-size:11px}#chapterSelect{max-width:82px}#position{flex-basis:24px}#modelNote{max-width:50vw}}
+@media(prefers-reduced-motion:reduce){#transcript,#journey,#card{backdrop-filter:none}}
