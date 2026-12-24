@@ -16,7 +16,23 @@
 <div id="hint" role="status"></div>
 <div id="guide" role="dialog" aria-label="How to use"></div>
 <button id="show">Show buttons</button>
+<section id="welcome" aria-labelledby="chooseTitle" hidden>
+  <div class="langPick"><button id="firstEn" lang="en">English</button><button id="firstHi" lang="hi">हिन्दी</button></div>
+  <h2 id="chooseTitle"></h2>
+  <div class="entry"><button id="start"></button><button id="freely"></button></div>
+  <div class="prefs" id="initialSound"></div>
+</section>
 <div id="bottom">
+<div id="transcript" aria-live="polite" aria-atomic="true" hidden></div>
+<section id="journey" hidden>
+ <div class="chapter"><span id="stopName"></span><progress id="position" max="11"></progress><button id="offer" hidden></button></div>
+ <div class="trip"><button id="back">‹</button><button id="hold"></button><button id="repeat">↺</button><button id="next">›</button><button id="exit"></button></div>
+</section>
+<div id="mAudio" class="menu" role="group" aria-label="Sound">
+  <div class="langPick"><button id="setEn" lang="en">English</button><button id="setHi" lang="hi">हिन्दी</button></div>
+  <div class="prefs" id="sounds"><button id="music" aria-pressed="false">Music</button></div>
+  <button id="again"></button>
+</div>
 <div id="keys"></div>
 <div id="mPlanets" class="menu" role="group" aria-label="Planets">
 <div class="set"><button id="all" aria-pressed="true">Whole system</button></div>
@@ -27,12 +43,13 @@
 <div id="mView" class="menu" role="group" aria-label="View">
 <h3>Show</h3><div class="set"><button id="orbits" aria-pressed="true">Orbits</button><button id="names" aria-pressed="true">Names</button><button id="cons" aria-pressed="false">Constellations</button><button id="true" aria-pressed="false">True scale</button></div>
 <h3>Time</h3><div class="set"><select id="speed" aria-label="Speed of time"><option value="auto" selected>Calm speed</option><option value="0.0000115741">Real time</option><option value="10">Faster</option><option value="60">Very fast</option></select><button id="now">Today</button></div>
-<h3>More</h3><div class="set"><button id="music" aria-pressed="false">Play music</button><button id="clean" title="Hide buttons for screen recording (H)">Clean view</button></div>
+<h3>More</h3><div class="set"><button id="clean" title="Hide buttons for screen recording (H)">Clean view</button></div>
 </div>
 <div id="dock">
 <button id="bPlanets" aria-expanded="false">Planets &#9652;</button>
 <button id="bView" aria-expanded="false">View &#9652;</button>
 <button id="tour" aria-pressed="false">Tour</button>
+<button id="bAudio" aria-expanded="false">Sound</button>
 <button id="play">Pause</button>
 <button id="howto" aria-pressed="false" aria-label="How to use">?</button>
 </div>

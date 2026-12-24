@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import {STARS,NAMES,LINES} from './sky.js';
 import './style.css';
+import {lang,tr,nameOf,starName,period,facts,description,ui,headings,speeds,HindiHelp,params} from './locale.js';
+import {player,mount} from './studio.js';
+import './studio.css';
 
 var $=function(i){return document.getElementById(i)};
 var V=THREE.Vector3,PI=Math.PI,RAD=PI/180,EPS=23.4393*RAD,AU=149597870.7;
 var LITE=matchMedia('(pointer:coarse)').matches||(navigator.deviceMemory&&navigator.deviceMemory<=4),DPR=Math.min(devicePixelRatio||1,1.5);
-var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true})}catch(e){$('date').textContent='This browser cannot show 3D graphics.';throw e}
+var renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true})}catch(e){$('date').textContent=tr('This browser cannot show 3D graphics.','यहाँ त्रिआयामी दृश्य नहीं दिख रहा है।');throw e}
 renderer.setPixelRatio(DPR);renderer.autoClear=false;renderer.setClearColor(0x10132e,1);document.body.insertBefore(renderer.domElement,document.body.firstChild);
 var scene=new THREE.Scene(),sky=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.0005,200000);
 function fit(){var h=$('bottom').offsetHeight;if(!h)return;$('zoom').style.bottom=h+8+'px';var c=$('card'),small=matchMedia('(max-width:700px)').matches||(innerHeight<=520&&innerWidth<=700);c.style.bottom=small?h+8+'px':''}
@@ -67,7 +70,7 @@ var trueScale=false,U=100;/* scene units per AU in true scale */
 function dmap(au){return trueScale?au*U:9*Math.pow(au,.55)}
 function place(el,d){var M0=el[5]===null?360*(d+5074)/el[6]:el[5]-el[4]+360*d/el[6];var p=kepler(el[0],el[1],el[2],el[3],el[4]-el[3],M0),r=Math.hypot(p[0],p[1],p[2]),s=dmap(r)/r;return ecl(p[0]*s,p[1]*s,p[2]*s)}
 var bodies=[],byName={},labels=$('labels');
-function addLabel(b){var l=document.createElement('div');l.textContent=b.n;labels.appendChild(l);b.lab=l}
+function addLabel(b){var l=document.createElement('div');l.textContent=nameOf(b.n);labels.appendChild(l);b.lab=l}
 var blank=(function(){var c=canvas(2,2),g=c.getContext('2d');g.fillStyle='#8f8a82';g.fillRect(0,0,2,2);return new THREE.CanvasTexture(c)})(),sunAt={value:new V()};
 var VS='#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 u;varying vec3 n;varying vec3 wp;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;\n#include <logdepthbuf_vertex>\n}';
 var LIGHT='vec3 N=normalize(n),L=normalize(sunAt-wp),E=normalize(cameraPosition-wp);float mu=clamp(dot(N,E),0.,1.),nl=dot(N,L),day=smoothstep(-.22,.3,nl)*(.55+.5*max(nl,0.));';
@@ -139,6 +142,7 @@ function rebuild(d){
 }
 
 /* camera */
+var reflowing=false;
 var target=sun,fly=null,pan=new V(),lastAt=new V(),yaw=.5,pitch=.55,dist=110,want=110;
 function overview(){return (trueScale?U*75:80)*Math.max(1,.9/cam.aspect)}
 function minDist(){var r=radius(target);return pan.length()>r*1.5?(trueScale?.002:.35):r*(target.craft?4:2.5)*Math.max(1,.75/cam.aspect)}
@@ -152,70 +156,94 @@ function angle(b){if(b===sun)return yaw;var base,c;
   c.forEach(function(k,i){var a=base+k,dir=new V(Math.sin(a)*Math.cos(.22),Math.sin(.22),Math.cos(a)*Math.cos(.22)),score=dir.dot(sunDir)*.8-i*.02;
     fam.forEach(function(x){var r=x.pos.clone().sub(b.pos).normalize().dot(dir);score-=b.par?Math.max(0,-r-.55)*3:Math.max(0,r-.6)*4});if(score>best){best=score;out=a}});return out}
 function focus(b){
+  if(!reflowing)player.visit(b.n);
   var y1=angle(b);y1=yaw+Math.atan2(Math.sin(y1-yaw),Math.cos(y1-yaw));
   target=b;pan.set(0,0,0);
   want=(b===sun?radius(sun)*6:radius(b)*(b.ring?6.4:b.craft?9:b.comet?14:5))*Math.max(1,.8/cam.aspect);
   fly={t:0,from:lastAt.clone(),d0:dist,y0:yaw,y1:y1,p0:pitch,p1:b===sun?pitch:.22,dur:2.8};
   select(b)}
 function select(b){$('all').setAttribute('aria-pressed','false');bodies.forEach(function(x){if(x.btn)x.btn.setAttribute('aria-pressed',x===b)});if(b!==sun)family(b);card(b)}
-function wholeCard(){$('all').setAttribute('aria-pressed','true');bodies.forEach(function(x){if(x.btn)x.btn.setAttribute('aria-pressed','false')});$('card').className='';$('card').innerHTML='<h2>Whole system</h2><p>Tap a planet to visit it.</p><div class="x"><p id="note"></p></div><button id="more">Details</button>';note();moreBtn()}
+function wholeCard(){$('all').setAttribute('aria-pressed','true');bodies.forEach(function(x){if(x.btn)x.btn.setAttribute('aria-pressed','false')});$('card').className='';$('card').innerHTML='<h2>'+tr('Whole system','पूरा सौरमंडल')+'</h2><p>'+tr('Choose a planet to visit it.','किसी ग्रह पर जाने के लिए उसे चुनें।')+'</p><div class="x"><p id="note"></p></div><button id="more">Details</button>';note();moreBtn()}
 /* switch the followed body without moving the view */
 function adopt(b){pan.add(target.pos).sub(b.pos);target=b;if(b===sun)wholeCard();else select(b)}
-function whole(){focus(sun);want=overview();fly.p1=.6;wholeCard()}
-function moreBtn(){var m=$('more');if(m)m.onclick=function(){var o=$('card').classList.toggle('open');this.textContent=o?'Close':'Details'}}
-function note(){var n=$('note');if(n)n.textContent=trueScale?'True scale: sizes and distances are in real proportion, so planets are tiny. Use the names to find them.':'Sizes and distances are squeezed to fit on screen. Switch on True scale to see real proportions.'}
-function fmt(x){return Math.round(x).toLocaleString('en-IN')}
+function whole(){player.visit(null);reflowing=true;focus(sun);reflowing=false;want=overview();fly.p1=.6;wholeCard()}
+
+
+
 var WOW={Sun:'About 13 lakh Earths could fit inside it.',Mercury:'One day here lasts two of its years.',Venus:'Hot enough to melt lead.',Earth:'The only place we know that has life.',Moon:'Astronaut footprints can last for millions of years here.',Mars:'Its volcano Olympus Mons is about 2.5 times as tall as Everest.',Jupiter:'More than 1,300 Earths could fit inside.',Saturn:'On average it is less dense than water.',Uranus:'It goes around the Sun lying on its side.',Neptune:'Winds here are faster than the speed of sound on Earth.',Pluto:'It has a giant heart-shaped plain of ice.',Ceres:'The biggest object in the asteroid belt.',"Halley's Comet":'Most people can see it only once in a lifetime.',Io:'Covered in erupting volcanoes.',Europa:'It may hide an ocean under its ice.',Ganymede:'A moon bigger than the planet Mercury.',Titan:'It has rain and lakes, but of methane.',Enceladus:'It shoots fountains of ice into space.',Triton:'It circles Neptune backwards.'};
 var G={Sun:27.9,Mercury:.38,Venus:.91,Earth:1,Moon:.165,Mars:.38,Jupiter:2.36,Saturn:.92,Uranus:.89,Neptune:1.12,Pluto:.063,Ceres:.029,Io:.183,Europa:.134,Ganymede:.146,Titan:.138},kg=60;
-function weigh(b){var o=$('wout');if(o)o.textContent=(kg*G[b.n]).toFixed(1)+' kg'}
-function card(b){var h='<h2>'+b.n+'</h2>'+(WOW[b.n]?'<p class="wow">'+WOW[b.n]+'</p>':'')+'<div class="x">';
-  if(b===sun)h+=b.info.map(function(t){return'<p>'+t+'</p>'}).join('')+'<p>Radius: '+fmt(b.r)+' km</p>';
-  else if(b.par){h+='<p>'+(b.craft?'Spacecraft':'Moon of '+b.par.n)+'</p>';if(!b.craft)h+='<p>Radius: '+fmt(b.r)+' km</p><p>Orbit: '+Math.abs(b.per)+' days</p>';h+='<p>Distance from '+b.par.n+': '+fmt(b.n==='ISS'||b.n==='Hubble'?b.km-6371:b.km)+' km'+(b.n==='ISS'||b.n==='Hubble'?' above ground':'')+'</p>';if(NOTES[b.n])h+='<p>'+NOTES[b.n]+'</p>'}
-  else h+='<p>'+b.fact+'</p><p>Radius: '+fmt(b.r)+' km</p><p>Day: '+b.day+'</p><p>Year: '+b.year+'</p><p id="far"></p>';
-  if(G[b.n])h+='<p class="w">If you weigh <input id="kg" type="number" min="1" max="300" value="'+kg+'" aria-label="Your weight in kg"> kg on Earth, here you would feel like <b id="wout"></b></p>';
-  $('card').className='';$('card').innerHTML=h+'</div><button id="more">Details</button>';moreBtn();var i=$('kg');if(i){i.oninput=function(){kg=Math.max(0,+i.value||0);weigh(b)};weigh(b)}}
-function item(into,b){var e=document.createElement('button');e.textContent=b.n;e.setAttribute('aria-pressed','false');e.onclick=function(){menu();focus(b)};into.appendChild(e);b.btn=e}
+function note(){
+ const n=$('note')
+ if(n)n.textContent=trueScale?tr('True scale is on. Use the names to find tiny planets.','आकार और दूरियाँ असली अनुपात में हैं। छोटे ग्रह ढूँढ़ने के लिए उनके नाम चुनें।'):tr('Sizes and distances are compressed. Choose True scale to see real proportions.','दिखाने के लिए आकार और दूरियाँ बदली गई हैं। असली अनुपात देखने के लिए वास्तविक अनुपात चुनें।')
+}
+function fmt(x){return Math.round(x).toLocaleString('en-IN')}
+function detail(v){return v?tr('Close','बंद करें'):tr('Details','विवरण')}
+function moreBtn(){
+ const btn=$('more'); if(!btn)return
+ btn.textContent=detail(false);btn.setAttribute('aria-expanded','false')
+ btn.onclick=()=>{const open=$('card').classList.toggle('open');btn.textContent=detail(open);btn.setAttribute('aria-expanded',open)}
+}
+function weigh(b){
+ const o=$('wout')
+ if(o)o.textContent=$('kg').value&&$('kg').checkValidity()?(kg*G[b.n]).toFixed(1)+tr(' kg',' किग्रा'):'…'
+}
+function card(b){
+ const k=b.n, name=nameOf(k), km=tr(' km',' किमी')
+ const lead=tr(WOW[k],description[k])
+ let h='<h2>'+name+'</h2>'+(lead?'<p class="wow">'+lead+'</p>':'')+'<div class="x">'
+ const p=s=>'<p>'+s+'</p>'
+ const radius=p(tr('Radius: ','त्रिज्या: ')+fmt(b.r)+km)
+ if(b===sun)h+=tr(b.info,facts.Sun).map(p).join('')+radius
+ else if(b.par){
+   const home=nameOf(b.par.n)
+   h+=p(tr('Moon of '+home,home+' का उपग्रह'))+radius+p(tr('Orbit: ','परिक्रमा: ')+Math.abs(b.per)+tr(' days',' दिन'))+
+     p(tr('Distance from '+home+': ',home+' से दूरी: ')+fmt(b.km)+km)
+   if(NOTES[k])h+=p(tr(NOTES[k],facts[k]))
+ }else{
+   h+=p(tr(b.fact,facts[k]))+radius+p(tr('Day: ','दिन: ')+period(b.day))+p(tr('Year: ','वर्ष: ')+period(b.year))+'<p id="far"></p>'
+ }
+ if(G[k]){
+   h+='<p class="w">'+tr('Weight on Earth: ','पृथ्वी पर वज़न: ')+'<input id="kg" type="number" step="any" min="1" max="300" value="'+kg+'" aria-label="'+tr('Your weight in kilograms','अपना वज़न किलोग्राम में डालें')+'">'+tr(' kg',' किग्रा')+'<br>'+tr('Here it would feel like ','यहाँ लगभग ')+'<b id="wout"></b>'+tr('.',' जैसा लगेगा।')+'</p>'
+   if(['Saturn','Jupiter','Neptune','Uranus','Sun'].includes(k))h+=p(tr('Estimate only. No solid surface.','यह केवल अनुमान है। यहाँ ठोस सतह नहीं है।'))
+ }
+ $('card').className='';$('card').innerHTML=h+'</div><button id="more"></button>';moreBtn()
+ const i=$('kg')
+ if(i){i.oninput=()=>{if(i.value&&i.checkValidity())kg=Number(i.value);weigh(b)};weigh(b)}
+}
+function item(into,b){var e=document.createElement('button');e.textContent=nameOf(b.n);e.setAttribute('aria-pressed','false');e.onclick=function(){stopTour();menu();focus(b)};into.appendChild(e);b.btn=e}
 ['Sun','Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'].forEach(function(n){item($('main'),byName[n])});
 ['Pluto','Ceres',"Halley's Comet"].forEach(function(n){item($('small'),byName[n])});
 ['Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'].forEach(function(q){var g=document.createElement('div');g.className='fam';g.innerHTML='<span>'+q+'</span><div></div>';$('moons').appendChild(g);M.filter(function(m){return m[0]===q}).forEach(function(m){item(g.lastChild,byName[m[1]])})});
-var MENUS=[['bPlanets','mPlanets'],['bView','mView']];
-function menu(id){MENUS.forEach(function(m){var on=m[1]===id;$(m[1]).classList.toggle('on',on);$(m[0]).setAttribute('aria-expanded',on)});if(id){$('card').classList.remove('open');var t=$('more');if(t)t.textContent='Details'}}
+var MENUS=[['bPlanets','mPlanets'],['bView','mView'],['bAudio','mAudio']];
+function menu(id){MENUS.forEach(function(m){var on=m[1]===id;$(m[1]).classList.toggle('on',on);$(m[0]).setAttribute('aria-expanded',on)});if(id){$('card').classList.remove('open');var t=$('more');if(t){t.textContent=detail(false);t.setAttribute('aria-expanded','false')}}}
 MENUS.forEach(function(m){$(m[0]).onclick=function(){guide(false);menu($(m[1]).classList.contains('on')?null:m[1])}});
 addEventListener('keydown',function(e){if(e.key==='Escape')menu()});
 var moveMode=false;
-var tour=0,ti=0,TOUR=['Sun','Mercury','Venus','Earth','Moon','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
-function stopTour(){clearInterval(tour);tour=0;$('tour').setAttribute('aria-pressed','false')}
-$('tour').onclick=function(){if(tour){stopTour();whole();return}this.setAttribute('aria-pressed','true');ti=0;focus(byName[TOUR[0]]);tour=setInterval(function(){ti++;if(ti>=TOUR.length){stopTour();whole()}else focus(byName[TOUR[ti]])},8000)};
-$('mPlanets').addEventListener('click',stopTour);
+function stopTour(){player.stop()}
 var hintT,TOUCH=matchMedia('(pointer:coarse)').matches;
 function say(text,ms){clearTimeout(hintT);$('hint').textContent=text;$('hint').className='on';hintT=setTimeout(function(){$('hint').className=$('show').className=''},ms)}
 function guide(on){var g=$('guide');$('howto').setAttribute('aria-pressed',on);g.className=on?'on':'';if(!on)return;
-  var rows=TOUCH?[['Zoom','Pinch on any spot or planet'],['Zoom in fast','Double-tap'],['Turn the view','Drag with one finger'],['Move around','Drag with two fingers'],['Visit','Tap a planet or its name']]
+  var rows=lang==='hi'?HindiHelp:TOUCH?[['Zoom','Pinch on any spot or planet'],['Zoom in fast','Double-tap'],['Turn the view','Drag with one finger'],['Move around','Drag with two fingers'],['Visit','Tap a planet or its name']]
     :[['Zoom','Scroll or pinch over any spot or planet'],['Zoom in fast','Double-click'],['Turn the view','Drag, or arrow keys'],['Move around','Right-drag or Shift-drag'],['Visit','Click a planet or its name'],['Clean view','Press H']];
-  g.innerHTML='<h2>How to use</h2><table>'+rows.map(function(r){return'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table><button id="gx">Got it</button>';$('gx').onclick=function(){guide(false)}}
+  g.innerHTML='<h2>'+tr('How to use','कैसे चलाएँ')+'</h2><table>'+rows.map(function(r){return'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table><button id="gx">'+tr('Got it','ठीक है')+'</button>';$('gx').onclick=function(){guide(false)}}
 $('howto').onclick=function(){menu();guide($('guide').className!=='on')};
 function clean(on){document.body.classList.toggle('clean',on);guide(false);clearTimeout(hintT);$('hint').className=$('show').className='';
-  if(on){$('show').className='on';say((TOUCH?'Pinch to zoom. Tap "Show buttons" to get the controls back':'Scroll to zoom. Press H or Esc, or click "Show buttons", to get the controls back'),6000)}}
+  if(on){$('show').className='on';say(tr('Use Show controls to return.','वापस आने के लिए बटन दिखाएँ चुनें।'),4000)}}
 $('keys').textContent=TOUCH?'Drag: turn · Two fingers: move · Pinch: zoom':'Drag: turn · Right-drag: move · Scroll: zoom';
-$('mode').onclick=function(){moveMode=!moveMode;this.setAttribute('aria-pressed',moveMode);say(moveMode?'Move is on: dragging now slides the view':'Turn is on: dragging now turns the view',3000)};
+$('mode').onclick=function(){moveMode=!moveMode;this.setAttribute('aria-pressed',moveMode);say(moveMode?tr('Drag to slide the view','खिसकाने के लिए खींचें'):tr('Drag to turn the view','घुमाने के लिए खींचें'),2500)};
 $('clean').onclick=function(){menu();clean(true)};$('show').onclick=function(){clean(false)};
-addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='Escape')guide(false);if(e.key==='h'||e.key==='H')clean(!document.body.classList.contains('clean'));if(e.key==='Escape')clean(false)});
+addEventListener('keydown',function(e){if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='Escape')guide(false);if(e.key==='h'||e.key==='H')clean(!document.body.classList.contains('clean'));if(e.key==='Escape')clean(false)});
 $('all').onclick=function(){menu();whole()};
 
 /* time */
 var J2000=Date.UTC(2000,0,1,12),d=(Date.now()-J2000)/864e5,mode='auto',speed=2,playing=true,showOrb=true,showNames=true;
 $('speed').onchange=function(e){mode=e.target.value};
-$('play').onclick=function(){playing=!playing;this.textContent=playing?'Pause':'Play'};
+$('play').onclick=function(){playing=!playing;this.textContent=playing?tr('Pause','रोकें'):tr('Play','चलाएँ');this.setAttribute('aria-label',playing?tr('Pause orbits','ग्रहों की चाल रोकें'):tr('Resume orbits','ग्रहों की चाल चलाएँ'))};
 $('now').onclick=function(){d=(Date.now()-J2000)/864e5;mode='0.0000115741';$('speed').value=mode;rebuild(d)};
 function tog(id,fn){$(id).onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',on);fn(on)}}
 tog('orbits',function(v){showOrb=v});tog('names',function(v){showNames=v});tog('cons',function(v){cons.visible=v});
-tog('true',function(v){trueScale=v;rebuild(d);if($('all').getAttribute('aria-pressed')==='true'){fly=null;want=dist=overview();note()}else{focus(target);fly.t=1;yaw=fly.y1;pitch=fly.p1;dist=want;fly=null}});
-var ac,loop,beat=0,master;
-function tone(f,len,vol){var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+4);g.gain.setValueAtTime(vol,t+len-4);g.gain.linearRampToValueAtTime(0,t+len);o.connect(g);g.connect(master);o.start(t);o.stop(t+len)}
-function bar(){var c=[[130.81,196,261.63,329.63],[110,164.81,261.63,329.63],[87.31,174.61,261.63,349.23],[98,196,246.94,293.66]];if(beat%14===0)c[(beat/14)%4].forEach(function(f,i){tone(f,13.8,[.035,.025,.016,.009][i])});beat++}
-tog('music',function(v){$('music').textContent=v?'Pause music':'Play music';if(v){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}ac.resume();beat=Math.ceil(beat/14)*14;bar();loop=setInterval(bar,700)}catch(e){}}else{clearInterval(loop);if(ac)ac.suspend()}});
-
-/* input */
+tog('true',function(v){trueScale=v;rebuild(d);if($('all').getAttribute('aria-pressed')==='true'){fly=null;want=dist=overview();note()}else{reflowing=true;focus(target);reflowing=false;fly.t=1;yaw=fly.y1;pitch=fly.p1;dist=want;fly=null}});
+// Sound assets are played by studio.js, independently of the model clock.
 var el=renderer.domElement,ptr={},pinch=0,mid=null,moved=0,lastTap=0,ray=new THREE.Raycaster(),el2=$('labels');
 function screenOf(b){var v=b.pos.clone().add(world.position),d0=v.distanceTo(cam.position);v.project(cam);if(v.z>1)return null;return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,r:radius(b)*(b.k===undefined?1:b.k)/d0*innerHeight/.83}}
 function bodyAt(x,y){var best=null,bs=1e9,t=document.elementFromPoint(x,y);if(t&&t.parentNode===el2){var lb=bodies.filter(function(b){return b.lab===t})[0];if(lb)return lb}bodies.forEach(function(b){if(!b.mesh.visible)return;var p=screenOf(b);if(!p)return;var dd=Math.hypot(p.x-x,p.y-y),reach=Math.max(LITE?30:22,p.r*1.05);if(dd<reach){var sc=dd/reach+(b.par?.15:0);if(sc<bs){bs=sc;best=b}}});return best}
@@ -231,12 +259,12 @@ function zoom(f,x,y){stopFly();var keep=f<1&&target!==sun&&Date.now()-held<700;
 function move(dx,dy){stopFly();var k=.83*dist/innerHeight,m=cam.matrixWorld.elements;pan.addScaledVector(new V(m[0],m[1],m[2]),-dx*k).addScaledVector(new V(m[4],m[5],m[6]),dy*k);var lim=overview()*1.5;if(pan.length()>lim)pan.setLength(lim)}
 function glide(f){stopFly();want=Math.max(minDist(),Math.min(overview()*4,want*f));if(f>1){pan.multiplyScalar(.5);if(want>overview()*.55&&target!==sun){adopt(sun);want=Math.max(want,overview()*.6)}}}
 $('in').onclick=function(){stopTour();glide(.65)};$('out').onclick=function(){stopTour();glide(1.5)};
-function onUI(t){return t.closest&&t.closest('#card,#bottom,#zoom,#show,#guide')}
+function onUI(t){return t.closest&&t.closest('#card,#bottom,#zoom,#show,#guide,#welcome')}
 addEventListener('wheel',function(e){if(onUI(e.target))return;e.preventDefault();stopTour();var dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);zoom(Math.exp(Math.max(-240,Math.min(240,dy))*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY)},{passive:false});
 /* Safari trackpad pinch */
 var gs=1;addEventListener('gesturestart',function(e){e.preventDefault();gs=1},{passive:false});
 addEventListener('gesturechange',function(e){e.preventDefault();if(Object.keys(ptr).length<2&&e.scale){zoom(gs/e.scale,e.clientX,e.clientY);gs=e.scale}},{passive:false});
-function down(e){stopTour();guide(false);menu();try{e.target.setPointerCapture(e.pointerId)}catch(_){}ptr[e.pointerId]={x:e.clientX,y:e.clientY,b:e.button,pan:moveMode||e.button===2||e.button===1||e.shiftKey};pinch=0;mid=null;if(Object.keys(ptr).length===1)moved=0;else moved=99}
+function down(e){guide(false);menu();try{e.target.setPointerCapture(e.pointerId)}catch(_){}ptr[e.pointerId]={x:e.clientX,y:e.clientY,b:e.button,pan:moveMode||e.button===2||e.button===1||e.shiftKey};pinch=0;mid=null;if(Object.keys(ptr).length===1)moved=0;else moved=99}
 function drag(e){var p=ptr[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);var k=Object.keys(ptr);
   if(k.length>1){var a=ptr[k[0]],b=ptr[k[1]],h=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(pinch&&h){zoom(pinch/h,mx,my);move(mx-mid.x,my-mid.y)}pinch=h;mid={x:mx,y:my};return}
   if(moved<6)return;if(p.pan){move(dx,dy);return}
@@ -245,10 +273,10 @@ function up(e){var p=ptr[e.pointerId];if(!p)return;delete ptr[e.pointerId];pinch
   if(e.type!=='pointerup'||moved>=8||p.b!==0||Object.keys(ptr).length)return;
   var now=Date.now(),dbl=now-lastTap<350;lastTap=now;var b=bodyAt(e.clientX,e.clientY);
   if(dbl){lastTap=0;if(!b||b===target){zoom(.45,e.clientX,e.clientY)}return}
-  if(b&&b!==target)focus(b);else if(b&&pan.length()>radius(b)*.1)focus(b)}
+  if(b&&(b!==target||$('all').getAttribute('aria-pressed')==='true')){stopTour();focus(b)}else if(b&&pan.length()>radius(b)*.1)focus(b)}
 [el,el2].forEach(function(t){t.addEventListener('pointerdown',down);t.addEventListener('pointermove',drag);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);t.addEventListener('contextmenu',function(e){e.preventDefault()})});
-addEventListener('keydown',function(e){if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='+'||e.key==='=')glide(.7);else if(e.key==='-')glide(1.4);else if(e.key==='ArrowLeft'){stopFly();yaw-=.1}else if(e.key==='ArrowRight'){stopFly();yaw+=.1}else if(e.key==='ArrowUp'){stopFly();pitch=Math.min(1.5,pitch+.08)}else if(e.key==='ArrowDown'){stopFly();pitch=Math.max(-1.5,pitch-.08)}});
-el.addEventListener('webglcontextlost',function(e){e.preventDefault();$('date').textContent='The graphics stopped. Reload the page to continue.';$('date').style.display='block'});
+addEventListener('keydown',function(e){if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==='+'||e.key==='=')glide(.7);else if(e.key==='-')glide(1.4);else if(e.key==='ArrowLeft'){stopFly();yaw-=.1}else if(e.key==='ArrowRight'){stopFly();yaw+=.1}else if(e.key==='ArrowUp'){stopFly();pitch=Math.min(1.5,pitch+.08)}else if(e.key==='ArrowDown'){stopFly();pitch=Math.max(-1.5,pitch-.08)}});
+el.addEventListener('webglcontextlost',function(e){e.preventDefault();$('date').textContent=tr('Graphics stopped. Reload to continue.','दृश्य रुक गया है। पन्ना फिर खोलें।');$('date').style.display='block'});
 /* ready-painted surfaces: planets first, then moons */
 var texDone=false;
 function skinUp(n,img){var t=new THREE.Texture(img);t.anisotropy=8;t.needsUpdate=true;
@@ -257,7 +285,7 @@ function skinUp(n,img){var t=new THREE.Texture(img);t.anisotropy=8;t.needsUpdate
   if(renderer.initTexture)renderer.initTexture(t)}
 var asked={};
 function picture(n){if(asked[n])return Promise.resolve();asked[n]=1;var img=new Image();img.src='img/'+n.replace(/[^A-Za-z0-9]+/g,'-')+'.webp';
-  return img.decode().then(function(){skinUp(n,img)},function(){asked[n]=0;$('date').textContent='Some pictures did not load. Please reload.'})}
+  return img.decode().then(function(){skinUp(n,img)},function(){asked[n]=0;$('date').textContent=tr('Some images did not load. Reload the page.','कुछ चित्र नहीं दिख रहे हैं। पन्ना फिर खोलें।')})}
 function family(b){var p=b.par||b;M.forEach(function(m){if(m[0]===p.n)picture(m[1])})}
 var last=performance.now(),spinD=d,frameNo=0,proj=new V();
 function hidden(v){if(target===sun&&$('all').getAttribute('aria-pressed')==='true')return false;var R=radius(target),c=target.pos.clone().add(world.position).sub(cam.position),p=v.clone().sub(cam.position),len=p.length();p.divideScalar(len);var t=c.dot(p);return t>0&&t<len-R&&c.lengthSq()-t*t<R*R}
@@ -271,7 +299,7 @@ function pace(ms){if(!born)born=last;if(last-born<4000||ms>250||document.hidden|
   if(slow>60&&DPR>.9){DPR=Math.max(.9,DPR-.25);renderer.setPixelRatio(DPR);resize();slow=0;avg=16}}
 function frame(now){
   pace(now-last);belts[beltAt%2](Math.floor(beltAt/2)*125%2500,125);beltAt++;
-  var dt=Math.min((now-last)/1000,.1);last=now;speed=mode==='auto'?(target===sun?.6:.02):+mode;var step=playing?dt*speed:0;d+=step;
+  var dt=Math.max(0,Math.min((now-last)/1000,.1));last=now;speed=mode==='auto'?(target===sun?.6:.02):+mode;var step=playing?dt*speed:0;d+=step;
   spinD=speed<.5?d:spinD+Math.min(step,dt*.03);
   sunMat.uniforms.t.value=now/1000;
   bodies.forEach(function(b){
@@ -283,11 +311,11 @@ function frame(now){
     if(b.tail){var mine=target===b,r=b.pos.length()/(trueScale?U:9);b.tail.material.size=(mine?7:4)*pr;var len=mine?radius(b)*13:(trueScale?U*.4:6)*Math.min(1.5,1.6/Math.max(r,.3));b.tail.position.copy(b.pos);b.tail.quaternion.setFromUnitVectors(new V(1,0,0),b.pos.clone().normalize());b.tail.scale.setScalar(len);b.tail.visible=b.coma.visible=mine||b.pos.length()<dmap(8);b.coma.position.copy(b.pos);b.coma.scale.setScalar(radius(b)*5)}
   });
   if(++frameNo%30===0){bodies.forEach(function(b){if(b.n==='Moon'&&speed>.5){var pts=[];for(var k=0;k<=128;k++)pts.push(moonOffset(b,d,moonDist(b),k/128*360));b.line.geometry.setFromPoints(pts)}});
-    $('date').textContent=new Date(J2000+d*864e5).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    var far=$('far');if(far&&target.el){var p=place(target.el,d),au=trueScale?p.length()/U:Math.pow(p.length()/9,1/.55);far.textContent='From the Sun now: '+fmt(au*AU/1e6)+' million km'}}
+    $('date').textContent=new Date(J2000+d*864e5).toLocaleString(tr('en-IN','hi-IN'),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:lang==='en'});
+    var far=$('far');if(far&&target.el){var p=place(target.el,d),au=trueScale?p.length()/U:Math.pow(p.length()/9,1/.55);far.textContent=tr('From the Sun: ','सूर्य से दूरी: ')+fmt(au*AU/1e6)+tr(' million km',' मिलियन किमी')}}
   want=Math.max(want,minDist());
   var cp=pitch,cd;
-  if(fly){fly.t=Math.min(1,fly.t+dt/fly.dur);var e=sm(fly.t),arc=Math.sin(PI*e),travel=fly.from.distanceTo(target.pos);
+  if(fly){fly.t=Math.min(1,fly.t+(player.active&&player.paused?0:dt)/fly.dur);var e=sm(fly.t),arc=Math.sin(PI*e),travel=fly.from.distanceTo(target.pos);
     lastAt.lerpVectors(fly.from,target.pos,e);lastAt.y+=arc*travel*.12;
     dist=Math.exp(Math.log(fly.d0)*(1-e)+Math.log(want)*e)+arc*Math.min(travel*.45,40);
     yaw=fly.y0+(fly.y1-fly.y0)*e;pitch=fly.p0+(fly.p1-fly.p0)*e;cp=Math.min(1.5,pitch+arc*.2);if(fly.t>=1)fly=null}
@@ -301,7 +329,7 @@ function frame(now){
   P.forEach(function(p){p.line.visible=showOrb});
   bodies.forEach(function(b){if(b.par){var near=target===b.par||target.par===b.par||target===b;b.line.visible=showOrb&&near;b.mesh.visible=!trueScale||near;label(b.lab,proj.copy(b.pos).add(world.position).clone(),showNames&&near&&dist<moonDist(b)*30&&target!==b)}
     else label(b.lab,b.pos.clone().add(world.position),showNames&&target!==b&&!close)});
-  if(tour&&!fly)yaw+=dt*.07;
+  if(player.active&&!player.paused&&!fly&&player.name!=='Saturn')yaw+=dt*.05;player.tick(dt,!!fly);
   var p0=cam.position.clone();cam.position.set(0,0,0);cam.updateMatrixWorld();var nr=cam.near;cam.near=1;cam.updateProjectionMatrix();
   renderer.clear();renderer.render(sky,cam);
   starLabs.forEach(function(s){label(s.l,s.v,cons.visible)});
@@ -310,6 +338,72 @@ function frame(now){
   requestAnimationFrame(frame)}
 rebuild(d);want=dist=overview();whole();fit();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+let savedSpeed, savedOrbits, savedScale, savedPlaying
+
+function localise(){
+  const open=$('card').classList.contains('open')
+  document.title=tr('Solar System Explorer','सौरमंडल की सैर')
+  document.querySelector('h1').textContent=$('chooseTitle').textContent=document.title
+  const author=$('by').lastChild
+  if(!author.en)author.en=author.textContent
+  author.textContent=tr(author.en,'निशांत के. की प्रस्तुति')
+  $('date').textContent=new Date(J2000+d*864e5).toLocaleString(tr('en-IN','hi-IN'),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:lang==='en'})
+  $('keys').textContent=TOUCH?tr('Drag to turn · Two fingers to move · Pinch to zoom','उँगली से घुमाएँ · दो उँगलियों से खिसकाएँ · चुटकी से पास जाएँ'):tr('Drag to turn · Right-drag to move · Scroll to zoom','खींचकर घुमाएँ · दायाँ बटन दबाकर खिसकाएँ · पहिए से पास जाएँ')
+  for(const [id,pair] of Object.entries(ui)){
+    const e=$(id);if(!e)continue
+    const title=tr(...pair)
+    e.setAttribute('aria-label',title)
+    if(!['in','out','guide','mPlanets','mAudio','mView','speed','howto','repeat','back'].includes(id))e.textContent=title
+  }
+  $('mode').title=tr('Drag to move instead of turning','घुमाने की जगह खिसकाएँ')
+  $('clean').title=tr('Hide controls (H)','बटन छिपाएँ (एच)')
+  $('play').textContent=playing?tr('Pause','रोकें'):tr('Play','चलाएँ')
+  $('play').setAttribute('aria-label',playing?tr('Pause orbits','ग्रहों की चाल रोकें'):tr('Resume orbits','ग्रहों की चाल चलाएँ'))
+  for(const [i,e] of [...$('speed').options].entries())e.textContent=tr(...speeds[i])
+  document.querySelectorAll('#mPlanets h3,#mView h3').forEach((e,i)=>e.textContent=tr(...headings[i]))
+  bodies.forEach(b=>{b.lab.textContent=nameOf(b.n);if(b.btn)b.btn.textContent=nameOf(b.n)})
+  starLabs.forEach(({l},i)=>l.textContent=starName(NAMES[i][0],i))
+  document.querySelectorAll('#moons .fam>span').forEach(e=>{e.dataset.key||=e.textContent;e.textContent=nameOf(e.dataset.key)})
+  $('all').getAttribute('aria-pressed')==='true'?wholeCard():card(target)
+  if(open)$('more').click()
+  if($('guide').classList.contains('on'))guide(true)
+  $('hint').className=''
+  fit()
+}
+function demo(n){
+ if(n==='Mars'){if(!$('card').classList.contains('open'))$('more').click();$('kg')?.focus();$('kg')?.select();return}
+ if(n==='Mercury'){$('speed').value=mode='10';if(!playing)$('play').click();return}
+ if(n==='Jupiter'){if(!showNames)$('names').click();want=radius(target)*14;return}
+ if(n==='Earth'){pitch=.18;yaw=angle(target)+1.1;return}
+ if(n==='Saturn'){
+   // The ring lies in the local XZ plane. Use its normal to find an edge on view.
+   const pole=new V(0,1,0).applyQuaternion(target.q)
+   const y=Math.atan2(pole.x,pole.z)+Math.PI/2
+   const t=performance.now(),a=yaw,b=pitch
+   const delta=Math.atan2(Math.sin(y-a),Math.cos(y-a))
+   function animate(now){
+     if(player.name!=='Saturn'||player.paused||fly)return
+     let u=Math.min(1,(now-t)/2200)
+     yaw=a+delta*sm(u);pitch=b*(1-sm(u))
+     if(u<1)requestAnimationFrame(animate)
+   }
+   requestAnimationFrame(animate)
+ }
+}
+mount({
+ translate:localise,fit,close(){menu();guide(false);clean(false)},
+ prepare(){savedSpeed=mode;savedScale=trueScale;savedOrbits=showOrb;savedPlaying=playing
+   if(trueScale)$('true').click();if(!showOrb)$('orbits').click();if(!playing)$('play').click();$('speed').value=mode='auto'},
+ restore(){if(savedScale!==trueScale)$('true').click();if(savedOrbits!==showOrb)$('orbits').click();if(savedPlaying!==playing)$('play').click();$('speed').value=mode=savedSpeed},
+ target(){return $('all').getAttribute('aria-pressed')==='true'?null:target.n},
+ go(n){menu();focus(byName[n]);fly.dur=2.15},
+ home:whole, demo,challenge(){say(tr('Can you find Earth? Choose its name or tap the planet.','अब पृथ्वी ढूँढ़ो। उसका नाम या ग्रह चुनो।'),6200)}
+})
+new ResizeObserver(fit).observe($('bottom'))
+$('all').onclick=()=>{stopTour();menu();whole()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&player.active)stopTour()})
+
+
 frame(performance.now());
 Promise.all(P.map(function(p){return p.n}).concat(['Clouds','Moon']).filter(function(n){return n==='Clouds'||byName[n]}).map(picture)).then(function(){texDone=true});
-window.__solar={focus:function(n){focus(byName[n]);fly.t=1;yaw=fly.y1;pitch=fly.p1;dist=want;fly=null},fly:function(n){focus(byName[n])},whole:whole,state:function(){return{t:target.n,dist:dist,pan:pan.length(),at:lastAt.toArray()}},where:function(n){return screenOf(byName[n])},ready:function(){return texDone}};
+window.__solar={audio:()=>player.state,focus:function(n){focus(byName[n]);fly.t=1;yaw=fly.y1;pitch=fly.p1;dist=want;fly=null},fly:function(n){focus(byName[n])},whole:whole,state:function(){return{t:target.n,dist:dist,pan:pan.length(),at:lastAt.toArray()}},where:function(n){return screenOf(byName[n])},ready:function(){return texDone}};

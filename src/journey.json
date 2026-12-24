@@ -1,0 +1,270 @@
+{
+  "intro": {
+    "Sun": {
+      "id": "free01",
+      "label": "सूर्य",
+      "en": "Look at the bright centre of the system. Every planet you see here travels around this one star.",
+      "hi": "हमारे सौरमंडल के बीच में सूर्य है। ये सारे ग्रह इसी तारे की परिक्रमा करते हैं।"
+    },
+    "Mercury": {
+      "id": "free02",
+      "label": "बुध",
+      "en": "Watch Mercury race around the Sun. A year here takes just eighty-eight Earth days.",
+      "hi": "बुध को सूर्य का एक चक्कर लगाने में सिर्फ़ अट्ठासी दिन लगते हैं। देखो, ये कितनी तेज़ी से घूमता है।"
+    },
+    "Venus": {
+      "id": "free03",
+      "label": "शुक्र",
+      "en": "Mercury is closer to the Sun, but Venus is hotter. Its thick atmosphere traps heat.",
+      "hi": "सूर्य के सबसे पास बुध है, फिर भी शुक्र उससे ज़्यादा गर्म है। यहाँ की घनी हवा गर्मी को रोक लेती है।"
+    },
+    "Earth": {
+      "id": "free04",
+      "label": "पृथ्वी",
+      "en": "Watch the line where sunlight meets darkness. Somewhere along that curve, a new day is beginning.",
+      "hi": "जहाँ उजाला और अँधेरा मिलते हैं, उस रेखा को देखो। वहीं कहीं एक नया दिन शुरू हो रहा है।"
+    },
+    "Mars": {
+      "id": "free05",
+      "label": "मंगल",
+      "en": "How high could you jump on Mars? Its gravity is less than half as strong as Earth's.",
+      "hi": "मंगल पर तुम कितनी ऊँची छलाँग लगा पाओगे? यहाँ का गुरुत्वाकर्षण पृथ्वी के आधे से भी कम है।"
+    },
+    "Jupiter": {
+      "id": "free06",
+      "label": "बृहस्पति",
+      "en": "Follow the bands of clouds around Jupiter. That great red spot is a swirling storm.",
+      "hi": "बृहस्पति पर बादलों की धारियाँ देखो। वो बड़ा सा लाल धब्बा एक घूमता हुआ तूफ़ान है।"
+    },
+    "Saturn": {
+      "id": "free07",
+      "label": "शनि",
+      "en": "Look closely at Saturn's rings. What seems like a solid disk is really countless pieces of ice and rock.",
+      "hi": "शनि के छल्लों को ध्यान से देखो। जो एक चादर जैसी दिखती है, वो बर्फ़ और चट्टान के अनगिनत टुकड़ों से बनी है।"
+    },
+    "Uranus": {
+      "id": "free08",
+      "label": "अरुण",
+      "en": "Imagine a spinning top tipped onto its side. That's how Uranus turns as it travels around the Sun.",
+      "hi": "एक लट्टू की कल्पना करो जो करवट लेकर घूम रहा हो। अरुण भी ऐसे ही सूर्य का चक्कर लगाता है।"
+    },
+    "Neptune": {
+      "id": "free09",
+      "label": "वरुण",
+      "en": "Neptune is the last of the eight planets. One trip around the Sun takes about a hundred and sixty-five Earth years.",
+      "hi": "वरुण आठ ग्रहों में सबसे दूर है। सूर्य का एक चक्कर लगाने में इसे लगभग एक सौ पैंसठ साल लगते हैं।"
+    },
+    "Pluto": {
+      "id": "free10",
+      "label": "प्लूटो",
+      "en": "Can you spot the heart on Pluto? Part of that bright shape is a vast plain of ice.",
+      "hi": "क्या तुम्हें प्लूटो पर दिल का आकार दिख रहा है? इसका एक हिस्सा बर्फ़ का विशाल मैदान है।"
+    },
+    "Ceres": {
+      "id": "free11",
+      "label": "सीरीस",
+      "en": "Between Mars and Jupiter lies a belt of rocky worlds. Ceres is the largest of them all.",
+      "hi": "मंगल और बृहस्पति के बीच छोटे पिंडों की एक पट्टी है। इनमें सबसे बड़ा है सीरीस।"
+    },
+    "Halley's Comet": {
+      "id": "free12",
+      "label": "हैली का धूमकेतु",
+      "en": "Trace the long orbit of Halley's comet. Each return to the Sun takes about seventy-six years.",
+      "hi": "हैली के धूमकेतु की लंबी कक्षा देखो। इसे सूर्य के पास लौटने में करीब छिहत्तर साल लगते हैं।"
+    },
+    "Moon": {
+      "id": "free13",
+      "label": "चंद्रमा",
+      "en": "The Moon turns as it travels around Earth. The two motions keep nearly the same face turned towards us.",
+      "hi": "चाँद पृथ्वी की परिक्रमा करते हुए खुद भी घूमता है। दोनों में एक ही समय लगता है, इसलिए हमें लगभग वही चेहरा दिखता है।"
+    },
+    "Phobos": {
+      "id": "free14",
+      "label": "फ़ोबोस",
+      "en": "Phobos races around Mars in less than eight hours. Compare its path with that of the other moon, Deimos.",
+      "hi": "फ़ोबोस आठ घंटे से भी कम समय में मंगल का चक्कर लगा लेता है। इसकी कक्षा की तुलना डीमोस से करो।"
+    },
+    "Deimos": {
+      "id": "free15",
+      "label": "डीमोस",
+      "en": "Deimos is the smaller of the two Martian moons. It follows the wider orbit and takes longer to get around.",
+      "hi": "मंगल के दो चाँदों में डीमोस छोटा है। इसकी कक्षा बड़ी है, इसलिए इसे चक्कर लगाने में ज़्यादा समय लगता है।"
+    },
+    "Io": {
+      "id": "free16",
+      "label": "आयो",
+      "en": "This colourful moon is Io. Volcanoes here are constantly changing the face of the landscape.",
+      "hi": "ये रंगीन चाँद है आयो। यहाँ के ज्वालामुखी इसकी सतह का रूप बदलते रहते हैं।"
+    },
+    "Europa": {
+      "id": "free17",
+      "label": "यूरोपा",
+      "en": "Look for the lines crossing Europa's icy crust. Scientists think an ocean lies beneath that shell.",
+      "hi": "यूरोपा की बर्फ़ पर फैली लकीरें देखो। वैज्ञानिकों का मानना है कि इस परत के नीचे एक महासागर है।"
+    },
+    "Ganymede": {
+      "id": "free18",
+      "label": "गैनिमीड",
+      "en": "Ganymede is the largest moon in the solar system. It's even bigger across than Mercury.",
+      "hi": "गैनिमीड सौरमंडल का सबसे बड़ा चाँद है। ये तो बुध ग्रह से भी बड़ा है।"
+    },
+    "Callisto": {
+      "id": "free19",
+      "label": "कैलिस्टो",
+      "en": "See the marks on Callisto? Each crater is a trace of something that crashed into this moon.",
+      "hi": "कैलिस्टो पर इतने सारे गड्ढे देखे? हर गड्ढा किसी पिंड के इस चाँद से टकराने की निशानी है।"
+    },
+    "Mimas": {
+      "id": "free20",
+      "label": "माइमस",
+      "en": "Watch Mimas travel just outside Saturn's main rings. A single orbit takes less than an Earth day.",
+      "hi": "माइमस शनि के मुख्य छल्लों के बाहर घूमता है। एक चक्कर में इसे पृथ्वी के एक दिन से भी कम समय लगता है।"
+    },
+    "Enceladus": {
+      "id": "free21",
+      "label": "एन्सेलाडस",
+      "en": "Imagine a fountain shooting out into space. That's what happens near the south pole of icy Enceladus.",
+      "hi": "कल्पना करो कि बर्फ़ के फव्वारे अंतरिक्ष तक जा रहे हैं। एन्सेलाडस के दक्षिणी ध्रुव के पास ऐसा ही होता है।"
+    },
+    "Tethys": {
+      "id": "free22",
+      "label": "टेथिस",
+      "en": "Look at Tethys and its neighbour Dione. Which one finishes a lap around Saturn first?",
+      "hi": "टेथिस और उसके पड़ोसी डायोनी को देखो। इनमें से कौन पहले शनि का चक्कर पूरा करेगा?"
+    },
+    "Dione": {
+      "id": "free23",
+      "label": "डायोनी",
+      "en": "Dione circles Saturn in less than three Earth days. Open the details to compare its orbit with Tethys.",
+      "hi": "डायोनी तीन दिन से भी कम समय में शनि का चक्कर लगाता है। इसकी तुलना टेथिस से करके देखो।"
+    },
+    "Rhea": {
+      "id": "free24",
+      "label": "रिया",
+      "en": "Rhea is Saturn's second largest moon. Compare its size with Titan, the largest one.",
+      "hi": "रिया शनि का दूसरा सबसे बड़ा चाँद है। इसकी तुलना सबसे बड़े चाँद टाइटन से करो।"
+    },
+    "Titan": {
+      "id": "free25",
+      "label": "टाइटन",
+      "en": "Titan has clouds, rain and lakes. But here, the rain that falls is liquid methane.",
+      "hi": "टाइटन पर बादल हैं, झीलें हैं और बारिश भी होती है। मगर यहाँ पानी की जगह मीथेन बरसती है।"
+    },
+    "Iapetus": {
+      "id": "free26",
+      "label": "आयापेटस",
+      "en": "One side of Iapetus is much darker than the other. Turn the view and compare the two sides.",
+      "hi": "आयापेटस का एक हिस्सा दूसरे से कहीं ज़्यादा गहरा है। इसे घुमाकर दोनों तरफ़ का अंतर देखो।"
+    },
+    "Miranda": {
+      "id": "free27",
+      "label": "मिरांडा",
+      "en": "Of the five moons shown around Uranus, Miranda follows the smallest orbit. Watch how fast it moves.",
+      "hi": "यहाँ अरुण के पाँच चाँद दिखाए गए हैं। इनमें मिरांडा की कक्षा सबसे छोटी है। इसकी चाल देखो।"
+    },
+    "Ariel": {
+      "id": "free28",
+      "label": "एरियल",
+      "en": "Find Ariel between Miranda and Umbriel. Which of its neighbours takes longer to circle Uranus?",
+      "hi": "मिरांडा और अम्ब्रियल के बीच एरियल को ढूँढ़ो। इसके किस पड़ोसी को अरुण की परिक्रमा में ज़्यादा समय लगता है?"
+    },
+    "Umbriel": {
+      "id": "free29",
+      "label": "अम्ब्रियल",
+      "en": "Follow Umbriel around Uranus. It takes a little over four Earth days to complete each orbit.",
+      "hi": "अम्ब्रियल को अरुण का एक चक्कर लगाने में पृथ्वी के चार दिनों से थोड़ा ज़्यादा समय लगता है।"
+    },
+    "Titania": {
+      "id": "free30",
+      "label": "टाइटेनिया",
+      "en": "Titania is the largest moon of Uranus. Compare its radius with that of nearby Oberon.",
+      "hi": "टाइटेनिया अरुण का सबसे बड़ा चाँद है। इसकी त्रिज्या की तुलना पास के ओबेरॉन से करो।"
+    },
+    "Oberon": {
+      "id": "free31",
+      "label": "ओबेरॉन",
+      "en": "Of the five moons shown here, Oberon travels the widest path. Follow it all the way around Uranus.",
+      "hi": "यहाँ दिख रहे पाँच चाँदों में ओबेरॉन की कक्षा सबसे बड़ी है। इसे अरुण का चक्कर लगाते हुए देखो।"
+    },
+    "Triton": {
+      "id": "free32",
+      "label": "ट्राइटन",
+      "en": "Watch Triton closely. It travels around Neptune in the opposite direction to the planet's spin.",
+      "hi": "ट्राइटन को ध्यान से देखो। वरुण जिस दिशा में घूमता है, ये उसकी उलटी दिशा में परिक्रमा करता है।"
+    },
+    "Charon": {
+      "id": "free33",
+      "label": "कैरन",
+      "en": "Compare Charon with Pluto. Its diameter is about half that of the dwarf planet it accompanies.",
+      "hi": "कैरन और प्लूटो की तुलना करो। इस चाँद का व्यास प्लूटो के व्यास का लगभग आधा है।"
+    }
+  },
+  "tour": {
+    "Earth": {
+      "id": "tour01",
+      "label": "पृथ्वी",
+      "en": "Start on the dark side of Earth. Turn the view until the first sliver of daylight appears. That's sunrise for someone down there.",
+      "hi": "पृथ्वी के अँधेरे हिस्से से शुरू करो। धीरे से घुमाओ, जब तक पहली रोशनी न दिखे। वहाँ किसी की सुबह हो रही है।"
+    },
+    "Moon": {
+      "id": "tour02",
+      "label": "चंद्रमा",
+      "en": "Now look back at Earth from the Moon. Imagine seeing our whole world hanging in the sky, just as we see the Moon.",
+      "hi": "अब चाँद से पृथ्वी की ओर देखो। सोचो, जैसे हमें आसमान में चाँद दिखता है, वैसे ही वहाँ से अपनी पूरी दुनिया दिखती है।"
+    },
+    "Sun": {
+      "id": "tour03",
+      "label": "सूर्य",
+      "en": "Here is the star that lit up our morning. Follow the orbits around it. Which planet has the shortest path to travel?",
+      "hi": "ये है वो तारा जिससे हमारी सुबह होती है। इसके चारों ओर बने रास्ते देखो। किस ग्रह का रास्ता सबसे छोटा है?"
+    },
+    "Mercury": {
+      "id": "tour04",
+      "label": "बुध",
+      "en": "It's Mercury. Try speeding up time in the view menu. Watch how quickly it completes a year, then bring the speed back down.",
+      "hi": "वो है बुध। दृश्य के विकल्पों में समय की चाल बढ़ाकर देखो। बुध का एक साल कितनी जल्दी बीत गया! अब चाल फिर से धीमी कर दो।"
+    },
+    "Venus": {
+      "id": "tour05",
+      "label": "शुक्र",
+      "en": "Venus turns the other way. Imagine waking up here and watching the Sun rise in the west, instead of the east.",
+      "hi": "शुक्र उलटी दिशा में घूमता है। सोचो, अगर तुम यहाँ सुबह उठते, तो सूरज पूरब की जगह पश्चिम में उगता दिखाई देता।"
+    },
+    "Mars": {
+      "id": "tour06",
+      "label": "मंगल",
+      "en": "Let's try a little experiment on Mars. Open the details and enter your weight on Earth. Notice how much lighter you'd feel.",
+      "hi": "मंगल पर एक प्रयोग करें? विवरण खोलकर पृथ्वी पर अपना वज़न लिखो। देखो, यहाँ तुम कितने हल्के महसूस करोगे।"
+    },
+    "Jupiter": {
+      "id": "tour07",
+      "label": "बृहस्पति",
+      "en": "Earth has one moon. How many can you spot around Jupiter in this view? Count the little names as they come into sight.",
+      "hi": "पृथ्वी का एक चाँद है। यहाँ बृहस्पति के कितने चाँद दिखाई दे रहे हैं? जैसे-जैसे उनके नाम दिखें, उन्हें गिनते जाओ।"
+    },
+    "Saturn": {
+      "id": "tour08",
+      "label": "शनि",
+      "en": "Can you make Saturn's rings disappear? Slowly turn the view until you're looking at them from the side. Then tilt back.",
+      "hi": "क्या तुम शनि के छल्लों को गायब कर सकते हो? धीरे-धीरे घुमाकर उन्हें बगल से देखो। फिर वापस घुमाओ।"
+    },
+    "Uranus": {
+      "id": "tour09",
+      "label": "अरुण",
+      "en": "Remember the angle of Saturn's rings? Compare it with this one. Uranus spins almost on its side, and its rings tilt with it.",
+      "hi": "शनि के छल्लों का झुकाव याद है? अब अरुण के छल्ले देखो। ये ग्रह लगभग करवट लेकर घूमता है, और इसके छल्ले भी उसी तरह झुके हैं।"
+    },
+    "Neptune": {
+      "id": "tour10",
+      "label": "वरुण",
+      "en": "We've reached the most distant planet, Neptune. Look for its moon Triton. It circles the planet against the direction of Neptune's spin.",
+      "hi": "हम सबसे दूर के ग्रह वरुण तक आ गए हैं। इसका चाँद ट्राइटन ढूँढ़ो। ये वरुण के घूमने की उलटी दिशा में उसकी परिक्रमा करता है।"
+    },
+    "Pluto": {
+      "id": "tour11",
+      "label": "प्लूटो",
+      "en": "Beyond the planets, here's little Pluto. Let's pull back and see the whole system. Can you find Earth, where we began?",
+      "hi": "ग्रहों से आगे ये रहा छोटा सा प्लूटो। चलो, अब पूरा सौरमंडल देखते हैं। क्या तुम अपनी पृथ्वी ढूँढ़ सकते हो, जहाँ से हम चले थे?"
+    }
+  }
+}
